@@ -1,0 +1,101 @@
+---
+import '@fontsource/mukta/400.css';
+import '@fontsource/mukta/600.css';
+import '@fontsource/mukta/700.css';
+import '@fontsource/tiro-devanagari-sanskrit/400.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/cormorant-garamond/700.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Floating from '../components/Floating.astro';
+import { SITE, UI } from '../data/site';
+import { tr, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  path: string;
+  alt?: { hi?: string; en?: string };
+  jsonld?: object[];
+  ogImage?: string;
+  ogType?: string;
+  noindex?: boolean;
+}
+const { lang, title, description, path, alt = {}, jsonld = [], ogImage = '/og/default.jpg', ogType = 'website', noindex = false } = Astro.props;
+const abs = (p: string) => new URL(p, SITE.url).href;
+---
+<!doctype html>
+<html lang={lang === 'hi' ? 'hi-IN' : 'en-IN'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={abs(path)} />
+    {alt.hi && <link rel="alternate" hreflang="hi-IN" href={abs(alt.hi)} />}
+    {alt.en && <link rel="alternate" hreflang="en-IN" href={abs(alt.en)} />}
+    {alt.hi && <link rel="alternate" hreflang="x-default" href={abs(alt.hi)} />}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={tr(SITE.full, lang)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={abs(path)} />
+    <meta property="og:image" content={abs(ogImage)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === 'hi' ? 'hi_IN' : 'en_IN'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={abs(ogImage)} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#7A1C1C" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    {jsonld.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    {SITE.plausibleDomain && <script defer data-domain={SITE.plausibleDomain} src="https://plausible.io/js/script.js"></script>}
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:p-3">{tr(UI.skip, lang)}</a>
+    <Header lang={lang} path={path} alt={alt} />
+    <main id="main"><slot /></main>
+    <Footer lang={lang} />
+    <Floating lang={lang} />
+    <script>
+      const header = document.getElementById('site-header');
+      const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 10);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const el = e.target as HTMLElement;
+          el.classList.add('in');
+          const end = Number(el.dataset.count);
+          if (end && !reduce) {
+            let n = 0;
+            const step = Math.max(1, Math.ceil(end / 40));
+            const id = setInterval(() => {
+              n = Math.min(end, n + step);
+              el.textContent = String(n);
+              if (n >= end) clearInterval(id);
+            }, 30);
+          }
+          io.unobserve(el);
+        }
+      }, { threshold: 0.15 });
+      document.querySelectorAll('.reveal, [data-count]').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

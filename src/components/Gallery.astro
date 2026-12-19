@@ -1,0 +1,56 @@
+---
+import { GALLERY, GALLERY_CATS } from '../data/gallery';
+import { UI } from '../data/site';
+import { tr, type Lang } from '../lib/i18n';
+const { lang } = Astro.props as { lang: Lang };
+const t = (x: any) => tr(x, lang);
+const items = GALLERY.filter((g) => Boolean(g.src));
+const cats = GALLERY_CATS.filter((c) => items.some((g) => g.cat === c.key));
+---
+<div class="mb-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Filter">
+  <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">{t(UI.all)}</button>
+  {cats.map((c) => <button type="button" class="filter-btn" data-filter={c.key} aria-pressed="false">{t(c.label)}</button>)}
+</div>
+<div class="columns-2 gap-4 md:columns-3 lg:columns-4" data-gallery>
+  {items.map((g) => (
+    <figure class="mb-4 break-inside-avoid" data-cat={g.cat}>
+      <button type="button" class="block w-full" data-full={g.src} data-cap={t(g.alt)}>
+        <img src={g.src} alt={t(g.alt)} width={g.w} height={g.h} loading="lazy" decoding="async" class="w-full rounded-xl" />
+      </button>
+      <figcaption class="mt-1 text-sm text-muted">{t(g.alt)}</figcaption>
+    </figure>
+  ))}
+</div>
+<dialog id="lightbox" class="m-auto max-w-5xl rounded-2xl bg-night p-3 backdrop:bg-black/80">
+  <img alt="" class="max-h-[80vh] w-auto rounded-xl" />
+  <p class="mt-2 text-center text-cream"></p>
+  <button type="button" class="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-ink" aria-label="Close">✕</button>
+</dialog>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-gallery]');
+  if (root) {
+    const btns = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    btns.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        btns.forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+        const f = btn.dataset.filter;
+        root.querySelectorAll<HTMLElement>('figure').forEach((fig) => (fig.hidden = f !== 'all' && fig.dataset.cat !== f));
+      })
+    );
+    const dlg = document.getElementById('lightbox') as HTMLDialogElement;
+    const img = dlg.querySelector('img')!;
+    const cap = dlg.querySelector('p')!;
+    root.addEventListener('click', (e) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-full]');
+      if (!el) return;
+      img.src = el.dataset.full!;
+      img.alt = el.dataset.cap!;
+      cap.textContent = el.dataset.cap!;
+      dlg.showModal();
+    });
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg || (e.target as HTMLElement).closest('button')) dlg.close();
+    });
+  }
+</script>

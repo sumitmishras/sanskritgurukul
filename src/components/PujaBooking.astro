@@ -1,0 +1,61 @@
+---
+import { SITE } from '../data/site';
+import type { Lang } from '../lib/i18n';
+interface Props { lang: Lang }
+const t = (hi: string, en: string) => Astro.props.lang === 'hi' ? hi : en;
+---
+<form id="puja-booking" class="card grid gap-4 p-6 md:grid-cols-2 md:p-8 scroll-mt-24" method="dialog" data-wa={SITE.whatsapp} data-title={t('नमस्कार, पूजा बुकिंग के लिए मेरा अनुरोध है।','Namaste, I would like to request a puja booking.')} data-error={t('कृपया जानकारी भरें।','Please enter a value.')}>
+  <label class="form-field font-semibold">{t('पूरा नाम','Full name')}
+    <input name="person" autocomplete="name" required maxlength="80" />
+  </label>
+  <label class="form-field font-semibold">{t('मोबाइल नम्बर','Mobile number')}
+    <input name="mobile" type="tel" autocomplete="tel" required pattern="([+]91[ ]?)?[0-9]{10}" placeholder="9876543210" title={t('10 अंकों का मोबाइल नम्बर भरें','Enter a 10-digit mobile number')} />
+  </label>
+  <label class="form-field font-semibold md:col-span-2">{t('पूजा का नाम','Puja name')}
+    <input name="puja" required maxlength="120" placeholder={t('जैसे गृह प्रवेश या रुद्राभिषेक','e.g. Griha Pravesh or Rudrabhishek')} />
+  </label>
+  <label class="form-field font-semibold">{t('पूजा की तिथि','Puja date')}
+    <select name="choice">
+      <option value="pandit">{t('पंडित जी शुभ मुहूर्त तय करें','Let Pandit Ji choose an auspicious date')}</option>
+      <option value="manual">{t('स्वयं तिथि चुनें','Choose a date myself')}</option>
+    </select>
+  </label>
+  <label class="form-field font-semibold" hidden>{t('अपनी तिथि चुनें','Preferred date')}
+    <input name="preferred" type="date" disabled required />
+  </label>
+  <label class="form-field font-semibold md:col-span-2">{t('पूजा स्थल का पूरा पता','Full address of the puja venue')}
+    <textarea name="address" rows="3" maxlength="450" required autocomplete="street-address"></textarea>
+  </label>
+  <div class="md:col-span-2">
+    <button type="submit" class="btn-primary">{t('WhatsApp पर भेजें','Send on WhatsApp')}</button>
+    <p class="mt-3 text-sm">{t('WhatsApp में विवरण जाँचकर +91 94174 27037 पर भेजें। गुरुकुल की पुष्टि के बाद बुकिंग तय होगी।','Review your details and tap Send in WhatsApp to message +91 94174 27037. The Gurukul will confirm your booking.')}</p>
+  </div>
+</form>
+<style>
+  input, select, textarea { display:block; margin-top:.35rem; font-weight:400; min-width:0; }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#puja-booking')!;
+  const choice = form.querySelector('select')!;
+  const date = form.querySelector<HTMLInputElement>('[type=date]')!;
+  const sync = () => {
+    date.disabled = date.parentElement!.hidden = choice.value !== 'manual';
+    date.min = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Kolkata'}).format(new Date());
+  };
+  choice.addEventListener('change', sync);
+  window.addEventListener('pageshow', sync);
+  sync();
+  const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([type=date]),textarea')];
+  fields.forEach(field => field.addEventListener('input', () => field.setCustomValidity('')));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    sync();
+    fields.forEach(field => field.setCustomValidity(field.value.trim() ? '' : form.dataset.error!));
+    if (!form.reportValidity()) return;
+    const label = (el: Element) => el.parentElement!.firstChild!.textContent!.trim();
+    const lines = fields.map(field => label(field) + ': ' + field.value.trim());
+    lines.splice(3, 0, label(choice) + ': ' + (date.disabled ? choice.selectedOptions[0].text : date.value.split('-').reverse().join('-')));
+    const message = [form.dataset.title, ...lines].join('\n');
+    window.open('https://wa.me/' + form.dataset.wa + '?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+  });
+</script>

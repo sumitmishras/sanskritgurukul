@@ -1,0 +1,73 @@
+---
+import { PEOPLE, type Person } from '../data/people';
+import { UI } from '../data/site';
+import { tr, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; group: string; variant?: 'full' | 'compact' | 'names' | 'memorial'; limit?: number }
+const { lang, group, variant = 'full', limit } = Astro.props;
+const list: Person[] = (PEOPLE[group] ?? []).slice(0, limit);
+const t = (x: any) => tr(x, lang);
+const initial = (p: Person) =>
+  t(p.name).replace(/^(आचार्य|श्रीमती|श्रीमान्|श्री|डॉ\.|पं\.|Acharya|Smt\.|Shri|Dr\.|Pt\.)\s*/u, '').charAt(0);
+---
+{variant === 'full' && (
+  <div class="grid gap-6 md:grid-cols-2">
+    {list.map((p) => (
+      <article class="card flex flex-col gap-5 sm:flex-row">
+        {p.photo ? <img src={p.photo} alt={t(p.name)} width="96" height="96" loading="lazy" class="h-24 w-24 shrink-0 rounded-full object-cover" /> : <div class="avatar" aria-hidden="true">{initial(p)}</div>}
+        <div class="flex-1">
+          <h3 class="text-xl">{t(p.name)}</h3>
+          {p.role && <p class="font-semibold text-saffron-dark">{t(p.role)}</p>}
+          {p.subjects && <ul class="mt-2 flex flex-wrap gap-2">{p.subjects[lang].map((s) => <li class="chip">{s}</li>)}</ul>}
+          {p.qual && <p class="mt-3 text-sm"><span class="text-muted">{t(UI.qual)}:</span> {t(p.qual)}</p>}
+          {p.exp && <p class="mt-2"><span class="badge">{t(p.exp)}</span></p>}
+          {p.note && (
+            <details class="mt-3 text-sm">
+              <summary class="cursor-pointer font-semibold text-maroon">{t(UI.achievements)}</summary>
+              <p class="mt-2 text-muted">{t(p.note)}</p>
+            </details>
+          )}
+        </div>
+      </article>
+    ))}
+  </div>
+)}
+
+{variant === 'compact' && (
+  <div class="grid grid-cols-2 gap-6 lg:grid-cols-4">
+    {list.map((p) => (
+      <div class="card text-center">
+        {p.photo ? <img src={p.photo} alt={t(p.name)} width="96" height="96" loading="lazy" class="mx-auto h-24 w-24 rounded-full object-cover" /> : <div class="avatar mx-auto" aria-hidden="true">{initial(p)}</div>}
+        <h3 class="mt-3 text-lg">{t(p.name)}</h3>
+        <p class="text-sm text-muted">{p.role ? t(p.role) : p.subjects?.[lang].slice(0, 2).join(', ')}</p>
+      </div>
+    ))}
+  </div>
+)}
+
+{variant === 'names' && (
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {list.map((p) => (
+      <li class="card flex items-center gap-4 p-4">
+        <div class="avatar !h-12 !w-12 !text-xl" aria-hidden="true">{initial(p)}</div>
+        <div>
+          <p class="font-semibold text-maroon">{t(p.name)}</p>
+          {p.role && <p class="text-sm text-muted">{t(p.role)}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+)}
+
+{variant === 'memorial' && (
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {list.map((p) => (
+      <li class="card flex gap-4 bg-cream p-5">
+        <svg viewBox="0 0 32 32" width="32" height="32" class="shrink-0 text-saffron" aria-hidden="true"><path d="M16 3c3 4 4 7 0 11-4-4-3-7 0-11z" fill="currentColor" /><path d="M4 18h24c0 6-5 9-12 9S4 24 4 18z" fill="#D4A017" /></svg>
+        <div>
+          <p class="font-semibold text-maroon">{t(p.name)}</p>
+          {p.role && <p class="text-sm text-muted">{t(p.role)}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+)}

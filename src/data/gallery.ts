@@ -1,0 +1,52 @@
+import { b } from '../lib/i18n';
+
+export const GALLERY_CATS = [
+  { key: 'yajna', label: b('यज्ञ/हवन', 'Yajna/Havan') },
+  { key: 'sandhya', label: b('सन्ध्यावन्दन', 'Sandhyavandan') },
+  { key: 'yoga', label: b('योग', 'Yoga') },
+  { key: 'upanayana', label: b('उपनयन संस्कार', 'Upanayana') },
+  { key: 'shravani', label: b('श्रावणी उत्सव', 'Shravani') },
+  { key: 'vedapath', label: b('वेदपाठ', 'Veda recitation') },
+  { key: 'krida', label: b('क्रीड़ा', 'Sports') },
+  { key: 'vriksha', label: b('वृक्षारोपण', 'Tree planting') },
+  { key: 'parva', label: b('पर्व', 'Festivals') },
+  { key: 'atithi', label: b('अतिथि आगमन', 'Guests') },
+  { key: 'parisar', label: b('परिसर', 'Campus') },
+];
+
+// Put photos in /public/images/gallery/ and set src, e.g. '/images/gallery/havan-1.webp'.
+// Alt text must describe the scene — never include students' names.
+export const GALLERY = [
+  { cat: 'parisar', src: '/images/building-new.webp', w: 1200, h: 800, alt: b('नव निर्मित गुरुकुल भवन — श्रीमुक्तिनाथ वेद विद्याश्रम, पंचकूला', 'The newly built gurukul building — Shri Muktinath Ved Vidyashram, Panchkula') },
+  { cat: 'parisar', src: '/images/gallery/parisar-entrance.webp', w: 1200, h: 800, alt: b('गुरुकुल का मुख्य प्रवेश द्वार', 'Main entrance of the gurukul') },
+  { cat: 'parisar', src: '/images/lakshmi-venkatesh.webp', w: 1200, h: 800, alt: b('गुरुकुल मन्दिर में विराजमान भगवान् श्रीलक्ष्मीवेंकटेश', 'Bhagwan Shri Lakshmi-Venkatesh in the gurukul temple') },
+  { cat: 'parisar', src: '/images/gallery/deities-sitaram.webp', w: 1200, h: 800, alt: b('गुरुकुल मन्दिर में भगवान् श्रीसीताराम जी', 'Bhagwan Shri Sita-Ram in the gurukul temple') },
+  { cat: 'parisar', src: '/images/gallery/deities-radhakrishna.webp', w: 1200, h: 800, alt: b('गुरुकुल मन्दिर में भगवान् श्रीराधाकृष्ण जी', 'Bhagwan Shri Radha-Krishna in the gurukul temple') },
+  { cat: 'parisar', src: '/images/students-acharyas.webp', w: 1200, h: 800, alt: b('गुरुकुल परिसर में आचार्यों के साथ विद्यार्थी', 'Students with acharyas on the gurukul campus') },
+  { cat: 'vedapath', src: '/images/vedapath-session.webp', w: 1200, h: 800, alt: b('पारम्परिक वेशभूषा में विद्यार्थी एवं आचार्य', 'Students and acharyas in traditional attire during a session') },
+  { cat: 'vedapath', src: '/images/gallery/upasana-students.webp', w: 1200, h: 800, alt: b('मङ्गल कलश व पूजन थाल लिए वैदिक विद्यार्थी', 'Vedic students holding ceremonial kalash and puja thali') },
+  { cat: 'atithi', src: '/images/gallery/governor-welcome.webp', w: 1200, h: 800, alt: b('माननीय राज्यपाल महोदय का गुरुकुल आगमन एवं स्वागत', "Hon'ble Governor arriving at the gurukul") },
+  { cat: 'atithi', src: '/images/gallery/governor-stage.webp', w: 1200, h: 800, alt: b('माननीय राज्यपाल महोदय व आचार्य स्वामी प्रसाद मिश्र जी मंच पर', "Hon'ble Governor with Acharya Swami Prasad Mishra Ji on stage") },
+  { cat: 'atithi', src: '/images/gallery/governor-puja.webp', w: 1200, h: 800, alt: b('माननीय राज्यपाल महोदय गुरुकुल समारोह में पूजन करते हुए', "Hon'ble Governor offering prayers at the gurukul ceremony") },
+  { cat: 'atithi', src: '/images/gallery/governor-honour.webp', w: 1200, h: 800, alt: b('माननीय राज्यपाल महोदय का अंगवस्त्र से सम्मान', "Honouring the Hon'ble Governor with a ceremonial shawl") },
+  { cat: 'parva', src: '/images/gallery/governor-chhatra.webp', w: 1200, h: 800, alt: b('माननीय राज्यपाल महोदय के सान्निध्य में स्वर्ण छत्र समर्पण', 'Offering the golden chhatra in the presence of the Governor') },
+  { cat: 'parva', src: '/images/gallery/governor-aarti.webp', w: 1200, h: 800, alt: b('माननीय राज्यपाल महोदय एवं आचार्यगण आरती करते हुए', "Hon'ble Governor and acharyas performing aarti") },
+  { cat: 'parva', src: '/images/gallery/parva-students-stage.webp', w: 1200, h: 800, alt: b('रजत जयंती समारोह में विद्यार्थियों के साथ अतिथि व आचार्य', 'Students with guests and acharyas at the Silver Jubilee celebration') },
+  { cat: 'parva', src: '/images/gallery/parva-cm-stage.webp', w: 1200, h: 800, alt: b('रजत जयंती समारोह मंच पर माननीय मुख्यमंत्री श्री नायब सिंह सैनी जी', "Hon'ble Chief Minister Shri Nayab Singh Saini Ji on stage at the Silver Jubilee celebration") },
+  { cat: 'parva', src: '/images/gallery/parva-stage-wide.webp', w: 1200, h: 800, alt: b('रजत जयंती समारोह मंच दृश्य — 27 नवम्बर 2026', 'Silver Jubilee celebration stage — 27 November 2026') },
+  { cat: 'parva', src: '/images/gallery/parva-dignitaries.webp', w: 1200, h: 800, alt: b('समारोह मंच पर विशिष्ट अतिथिगण', 'Distinguished guests on stage at the celebration') },
+  { cat: 'parva', src: '/images/gallery/parva-speech.webp', w: 1200, h: 800, alt: b('रजत जयंती समारोह में उद्बोधन', 'Address during the Silver Jubilee celebration') },
+  { cat: 'parva', src: '/images/music-room.webp', w: 1200, h: 800, alt: b('भजन एवं संगीत प्रस्तुति — हारमोनियम व तबला वादन', 'Devotional music and bhajan singing with harmonium and tabla') },
+  { cat: 'parva', src: '/images/gallery/puja-aarti.webp', w: 1200, h: 800, alt: b('व्यासपीठ व मण्डप पूजन अनुष्ठान', 'Ceremonial puja and aarti ritual') },
+  { cat: 'parva', src: '/images/gallery/cultural-dance.webp', w: 1200, h: 800, alt: b('उत्सव में शास्त्रीय नृत्य प्रस्तुति', 'Classical dance performance during the festival') },
+  { cat: 'parva', src: '/images/gallery/shobhayatra-festival.webp', w: 1200, h: 800, alt: b('उत्सव के दौरान पारम्परिक शोभायात्रा', 'Traditional festive procession during the celebration') },
+  { cat: 'parva', src: '/images/gallery/vivah-utsav.webp', w: 1200, h: 800, alt: b('श्रीसीताराम विवाह उत्सव झाँकी', 'Shri Sita-Ram Vivah Utsav tableau') },
+  { cat: 'atithi', src: '/images/gallery/atithi-welcome-ribbon.webp', w: 1200, h: 800, alt: b('समारोह में अतिथि स्वागत', 'Welcoming guests at the ceremony') },
+  { cat: 'atithi', src: '/images/gallery/atithi-entrance-group.webp', w: 1200, h: 800, alt: b('मुख्य द्वार पर अतिथियों का समूह', 'Guests gathered at the main entrance') },
+  { cat: 'atithi', src: '/images/gallery/atithi-dignitaries.webp', w: 1200, h: 800, alt: b('गुरुकुल परिसर में अतिथि व आचार्यगण', 'Guests and acharyas on the campus') },
+  { cat: 'atithi', src: '/images/gallery/atithi-bouquet.webp', w: 1200, h: 800, alt: b('पुष्पगुच्छ से अतिथि सम्मान', 'Welcoming guests with flowers') },
+  { cat: 'atithi', src: '/images/hall-gathering.webp', w: 1200, h: 800, alt: b('गुरुकुल सभागार में समारोह कार्यक्रम', 'Gathering inside the gurukul hall') },
+  { cat: 'atithi', src: '/images/gallery/atithi-audience.webp', w: 1200, h: 800, alt: b('समारोह में उपस्थित जनसमूह एवं अभिभावक', 'Audience and parents attending the ceremony') },
+  { cat: 'atithi', src: '/images/gallery/atithi-scholars.webp', w: 1200, h: 800, alt: b('समारोह में उपस्थित विद्वान एवं संतजन', 'Scholars and saints attending the ceremony') },
+  { cat: 'atithi', src: '/images/gallery/atithi-media.webp', w: 1200, h: 800, alt: b('समारोह के उपरान्त मीडिया संवाद', 'Media interaction after the ceremony') },
+];

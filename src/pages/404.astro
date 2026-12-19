@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Shloka from '../components/Shloka.astro';
+---
+<Base lang="hi" title="पृष्ठ नहीं मिला | Page not found" description="यह पृष्ठ उपलब्ध नहीं है। This page does not exist." path="/404/" noindex>
+  <section class="bg-mandala py-20">
+    <div class="container-x max-w-2xl text-center">
+      <h1 class="mb-6 text-4xl">पृष्ठ नहीं मिला · Page not found</h1>
+      <Shloka lang="hi" text={'असतो मा सद्गमय।\nतमसो मा ज्योतिर्गमय॥'} meaning={{ hi: 'असत्य से सत्य की ओर, अन्धकार से प्रकाश की ओर ले चलो।', en: 'Lead us from untruth to truth, from darkness to light.' }} />
+      <div class="mt-8 flex justify-center gap-4">
+        <a class="btn-primary" href="/">मुख्य पृष्ठ</a>
+        <a class="btn-outline" href="/en/">Home (English)</a>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,103 @@
+---
+import { SITE, UI } from '../data/site';
+import { b, tr, type Lang } from '../lib/i18n';
+interface Props { lang: Lang; kind: 'admission' | 'contact' | 'donate' | 'alumni' }
+const { lang, kind } = Astro.props;
+const t = (x: any) => tr(x, lang);
+
+type F = [name: string, label: any, type: string, required: boolean];
+const name: F = ['name', b('नाम', 'Name'), 'text', true];
+const phone: F = ['phone', b('फ़ोन', 'Phone'), 'tel', true];
+const message: F = ['message', b('सन्देश', 'Message'), 'textarea', false];
+const FIELDS: Record<string, F[]> = {
+  admission: [
+    ['student', b('विद्यार्थी का नाम', 'Student name'), 'text', true],
+    ['dob', b('जन्म तिथि', 'Date of birth'), 'date', true],
+    ['current_class', b('वर्तमान कक्षा', 'Current class'), 'text', true],
+    ['parent', b('अभिभावक का नाम', "Parent's name"), 'text', true],
+    phone,
+    ['whatsapp', b('व्हाट्सऐप नम्बर', 'WhatsApp number'), 'tel', false],
+    ['state', b('राज्य', 'State'), 'text', true],
+    message,
+  ],
+  contact: [name, phone, ['email', b('ईमेल', 'Email'), 'email', false], message],
+  donate: [
+    name, phone,
+    ['plan', b('राशि / योजना', 'Amount / plan'), 'select', true],
+    ['occasion_date', b('विशेष अवसर की तिथि', 'Occasion date'), 'date', false],
+    message,
+  ],
+  alumni: [
+    name, phone,
+    ['batch', b('गुरुकुल में वर्ष (जैसे 2005–2012)', 'Years at gurukul (e.g. 2005–2012)'), 'text', true],
+    ['current_role', b('वर्तमान कार्य', 'Current role'), 'text', true],
+    message,
+  ],
+};
+const PLANS = [b('मासिक ₹5,100', 'Monthly ₹5,100'), b('वार्षिक ₹61,000', 'Yearly ₹61,000'), b('सप्तवर्षीय ₹4,01,000', 'Seven years ₹4,01,000'), b('अन्य', 'Other')];
+const titles = { admission: b('प्रवेश पूछताछ', 'Admission enquiry'), contact: b('सम्पर्क', 'Contact'), donate: b('सहयोग', 'Donation'), alumni: b('पूर्व छात्र पंजीकरण', 'Alumni registration') };
+const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+---
+<form
+  id={`${kind}-form`}
+  action="https://api.web3forms.com/submit"
+  method="POST"
+  class="card grid gap-4 p-6 md:grid-cols-2 md:p-8"
+  data-wf
+  data-wa={SITE.whatsapp}
+  data-title={t(titles[kind])}
+  data-sending={t(UI.sending)}
+  data-ok={t(UI.ok)}
+  data-err={t(UI.err)}
+>
+  <input type="hidden" name="access_key" value={key} />
+  <input type="hidden" name="subject" value={`${t(titles[kind])} — ${t(SITE.name)}`} />
+  <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+  {FIELDS[kind].map(([n, label, type, req]) => (
+    <div class={`form-field ${type === 'textarea' ? 'md:col-span-2' : ''}`}>
+      <label for={`${kind}-${n}`}>{t(label)}{req && <span aria-hidden="true" class="text-saffron-dark"> *</span>}</label>
+      {type === 'textarea' ? (
+        <textarea id={`${kind}-${n}`} name={n} rows="4" data-label={t(label)} required={req}></textarea>
+      ) : type === 'select' ? (
+        <select id={`${kind}-${n}`} name={n} data-label={t(label)} required={req}>
+          {PLANS.map((p) => <option>{t(p)}</option>)}
+        </select>
+      ) : (
+        <input id={`${kind}-${n}`} name={n} type={type} data-label={t(label)} required={req} autocomplete={type === 'tel' ? 'tel' : undefined} />
+      )}
+    </div>
+  ))}
+  <div class="flex flex-wrap gap-3 md:col-span-2">
+    <button type="submit" class="btn-primary">{t(UI.submit)}</button>
+    <button type="button" class="btn-outline" data-wa-btn>{t(UI.whatsapp)}</button>
+  </div>
+  <p class="md:col-span-2 font-semibold text-maroon" role="status" aria-live="polite" data-status></p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-wf]').forEach((f) => {
+    const status = f.querySelector<HTMLElement>('[data-status]')!;
+    f.querySelector('[data-wa-btn]')?.addEventListener('click', () => {
+      const lines = [`*${f.dataset.title}*`];
+      for (const [k, v] of new FormData(f)) {
+        if (['access_key', 'subject', 'botcheck'].includes(k) || !v) continue;
+        const label = f.querySelector<HTMLElement>(`[name="${k}"]`)?.dataset.label ?? k;
+        lines.push(`${label}: ${v}`);
+      }
+      window.open(`https://wa.me/${f.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    });
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!f.reportValidity()) return;
+      status.textContent = f.dataset.sending!;
+      try {
+        const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
+        const j = await r.json();
+        status.textContent = j.success ? f.dataset.ok! : f.dataset.err!;
+        if (j.success) f.reset();
+      } catch {
+        status.textContent = f.dataset.err!;
+      }
+    });
+  });
+</script>

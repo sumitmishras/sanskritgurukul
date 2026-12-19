@@ -1,0 +1,16 @@
+# Missing assets / details
+- [ ] Logo SVG (replace public/logo.svg, favicon.svg; add icon-192.png, icon-512.png, apple-touch-icon.png)
+- [ ] OG image public/og/default.jpg (1200×630)
+- [ ] Hero group photo, founder, Swami Govindacharya ji, building, Khattar ji photo, deities
+- [ ] Photos of each acharya and committee member (with consent)
+- [ ] Parental consent for student photos
+- [ ] Gallery photos (src/data/gallery.ts)
+- [ ] Four Vedas: dhyana shlokas + illustrations (pages.ts → "चार वेद")
+- [ ] Parichay page: compare draft text with brochure wording
+- [ ] Bank / UPI details + QR (site.ts → bank)
+- [ ] 80G status — fill taxNote ONLY if confirmed
+- [ ] Email, social links, visiting hours, exact map pin, PIN code
+- [ ] Founder experience "35+ years" — verify
+- [ ] "How to reach" directions and parents' visiting policy
+- [ ] 4 more starter articles (careers, four Vedas, sandhyavandan, Sanskrit boards, a day at the gurukul)
+- [ ] Event schema for festivals: needs each year's dates

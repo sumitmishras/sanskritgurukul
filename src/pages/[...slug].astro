@@ -1,0 +1,112 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Sections from '../components/Sections.astro';
+import { PAGES } from '../data/pages';
+import { SITE, UI } from '../data/site';
+import { LANGS, tr, href, type Lang } from '../lib/i18n';
+import * as LD from '../lib/schema';
+
+export async function getStaticPaths() {
+  const out: any[] = [];
+  for (const lang of LANGS) {
+    for (const page of PAGES) {
+      const slug = [lang === 'en' ? 'en' : '', page.slug].filter(Boolean).join('/') || undefined;
+      out.push({ params: { slug }, props: { lang, page } });
+    }
+  }
+  const posts = await getCollection('lekh');
+  for (const post of posts) {
+    const lang = post.data.lang;
+    const twin = posts.find((p) => p.data.lang !== lang && p.data.translationKey && p.data.translationKey === post.data.translationKey);
+    out.push({ params: { slug: `${lang === 'en' ? 'en/' : ''}lekh/${post.id}` }, props: { lang, post, twin } });
+  }
+  return out;
+}
+
+const { lang, page, post, twin } = Astro.props as { lang: Lang; page?: any; post?: any; twin?: any };
+const t = (x: any) => tr(x, lang);
+const home = { name: t(UI.home), url: href(lang) };
+const jsonld: object[] = [LD.org(lang)];
+let title = '', description = '', path = '', alt: { hi?: string; en?: string } = {};
+let crumbs: { name: string; url: string }[] = [];
+let ogType = 'website';
+let Content: any = null;
+let relatedSlugs: string[] = ['pravesh', 'sahyog'];
+
+if (page) {
+  path = href(lang, page.slug);
+  title = t(page.title);
+  description = t(page.description);
+  alt = { hi: href('hi', page.slug), en: href('en', page.slug) };
+  if (page.slug) crumbs = [home, { name: t(page.short), url: path }];
+  const faqs = page.sections.filter((s: any) => s.type === 'faq').flatMap((s: any) => s.items);
+  if (faqs.length) jsonld.push(LD.faq(faqs, lang));
+  if (page.key === 'sansthapak') jsonld.push(LD.founder(lang));
+  if (page.key === 'guru-parampara') jsonld.push(LD.guru(lang));
+  if (page.key === 'gallery') jsonld.push(LD.gallery(lang, path));
+  if (page.key === 'sahyog') jsonld.push(LD.donate(lang, path));
+  relatedSlugs = [...(page.related ?? []), 'pravesh', 'sahyog'];
+} else {
+  path = href(lang, `lekh/${post.id}`);
+  title = `${post.data.title} | ${t(SITE.name)}`;
+  description = post.data.description;
+  alt = { [lang]: path };
+  if (twin) alt[twin.data.lang as Lang] = href(twin.data.lang, `lekh/${twin.id}`);
+  const lekh = PAGES.find((p) => p.slug === 'lekh')!;
+  crumbs = [home, { name: t(lekh.short), url: href(lang, 'lekh') }, { name: post.data.title, url: path }];
+  jsonld.push(LD.article(post, lang, path));
+  ogType = 'article';
+  ({ Content } = await render(post));
+}
+if (crumbs.length) jsonld.push(LD.breadcrumb(crumbs));
+
+const selfSlug = page?.slug;
+const related = [...new Set(relatedSlugs)]
+  .filter((s) => s !== selfSlug)
+  .map((s) => PAGES.find((p) => p.slug === s))
+  .filter(Boolean)
+  .slice(0, 5);
+const h1 = page ? t(page.h1 ?? page.short) : post?.data.title;
+---
+<Base lang={lang} title={title} description={description} path={path} alt={alt} jsonld={jsonld} ogType={ogType}>
+  {crumbs.length > 0 && (
+    <div class="page-band bg-mandala">
+      <div class="container-x py-12 md:py-16">
+        <nav aria-label="Breadcrumb" class="text-sm text-cream/80">
+          <ol class="flex flex-wrap gap-2">
+            {crumbs.map((c, i) => (
+              <li>
+                {i < crumbs.length - 1
+                  ? <Fragment><a href={c.url} class="hover:text-turmeric">{c.name}</a> <span aria-hidden="true">›</span></Fragment>
+                  : <span aria-current="page">{c.name}</span>}
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <h1 class="mt-3 text-3xl md:text-5xl">{h1}</h1>
+        {page?.lead && <p class="mt-3 max-w-3xl text-lg text-cream/90">{t(page.lead)}</p>}
+      </div>
+    </div>
+  )}
+
+  {page && <Sections lang={lang} sections={page.sections} />}
+
+  {post && (
+    <article class="container-x post-body max-w-3xl py-14">
+      <p class="text-sm text-muted">{post.data.date.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { dateStyle: 'long' })}</p>
+      <Content />
+    </article>
+  )}
+
+  {related.length > 0 && (
+    <section class="border-t border-gold/20 bg-white py-12">
+      <div class="container-x">
+        <h2 class="section-title">{t(UI.related)}</h2>
+        <div class="flex flex-wrap gap-3">
+          {related.map((p: any) => <a class="btn-outline !text-base" href={href(lang, p.slug)}>{t(p.short)} →</a>)}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>

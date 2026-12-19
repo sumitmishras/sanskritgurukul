@@ -1,0 +1,13 @@
+---
+import { tr, type Lang, type T } from '../lib/i18n';
+interface Props { text: string; lang: Lang; meaning?: T; source?: T; title?: T }
+const { text, lang, meaning, source, title } = Astro.props;
+---
+<figure class="shloka-card">
+  {title && <h2 class="section-title">{tr(title, lang)}</h2>}
+  <blockquote lang="sa" class="shloka">
+    {text.split('\n').map((line) => <span class="block">{line}</span>)}
+  </blockquote>
+  {source && <figcaption class="mt-2 text-sm text-muted">— {tr(source, lang)}</figcaption>}
+  {meaning && <p class="mx-auto mt-4 max-w-2xl text-muted">{tr(meaning, lang)}</p>}
+</figure>
